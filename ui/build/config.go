@@ -2045,6 +2045,15 @@ func (c *configImpl) KatiBin() string {
 }
 
 func (c *configImpl) NinjaBin() string {
+	// PixelExperience-Reborn: a build server that runs every build through a
+	// ninja of its own, its build scheduler, names it in CUSTOM_NINJA_BIN
+	// (ServerHive: /opt/ninja, set for every shell of its builds). The server
+	// stops a build that runs the prebuilt ninja instead. Before this, the
+	// server patched this function in each checkout itself, so a new checkout
+	// lacked it until the server stopped its first build.
+	if bin, ok := c.environ.Get("CUSTOM_NINJA_BIN"); ok && bin != "" {
+		return bin
+	}
 	binName := "ninja"
 	if c.UseABFS() {
 		binName = "ninjago"

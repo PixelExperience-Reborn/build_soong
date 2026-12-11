@@ -1135,3 +1135,25 @@ func TestGetMetricsUploaderApp(t *testing.T) {
 		})
 	}
 }
+
+func TestNinjaBinOfTheBuildServer(t *testing.T) {
+	prebuilt := filepath.Join("prebuilts/build-tools", (&configImpl{}).PrebuiltOS(), "bin", "ninja")
+	tests := []struct {
+		name     string
+		environ  Environment
+		expected string
+	}{
+		{"prebuilt ninja", Environment{"NO_ABFS=true"}, prebuilt},
+		{"empty CUSTOM_NINJA_BIN", Environment{"NO_ABFS=true", "CUSTOM_NINJA_BIN="}, prebuilt},
+		{"ninja of the build server", Environment{"NO_ABFS=true", "CUSTOM_NINJA_BIN=/opt/ninja"}, "/opt/ninja"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			env := tt.environ
+			c := &configImpl{environ: &env}
+			if actual := c.NinjaBin(); actual != tt.expected {
+				t.Errorf("NinjaBin() = %q, want %q", actual, tt.expected)
+			}
+		})
+	}
+}
